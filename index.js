@@ -158,8 +158,6 @@ function setupEventListeners() {
   searchGuidanceOnly.addEventListener('change', renderTable);
 
   document.getElementById('export-btn').addEventListener('click', exportCSV);
-  
-  // CSV読み込み処理
   importCsvInput.addEventListener('change', handleImportCSV);
 }
 
@@ -316,7 +314,7 @@ function exportCSV() {
     alert("出力するデータがありません。");
     return;
   }
-  let csvContent = '\uFEFF'; // BOM(Excel文字化け防止)
+  let csvContent = '\uFEFF'; 
   csvContent += "記録日,児童名,要配慮フラグ,教科,単元,評価観点・タグ,エピソード本文\n";
 
   const sorted = [...episodes].sort((a, b) => a.date.localeCompare(b.date));
@@ -347,7 +345,7 @@ function handleImportCSV(event) {
   if (!file) return;
 
   if (!confirm("選択したCSVファイルからデータを読み込みますか？\n（現在のデータに「追加」されます）")) {
-    event.target.value = ''; // リセット
+    event.target.value = ''; 
     return;
   }
 
@@ -355,13 +353,12 @@ function handleImportCSV(event) {
   reader.onload = function(e) {
     const text = e.target.result;
     parseCSVAndMerge(text);
-    event.target.value = ''; // 次回も同じファイルを読み込めるようにリセット
+    event.target.value = ''; 
   };
   reader.readAsText(file);
 }
 
 function parseCSVAndMerge(csvText) {
-  // BOMの除去
   if (csvText.charCodeAt(0) === 0xFEFF) {
     csvText = csvText.substring(1);
   }
@@ -371,7 +368,6 @@ function parseCSVAndMerge(csvText) {
   let currentCell = "";
   let insideQuotes = false;
 
-  // カンマや改行を含むCSVの解析処理
   for (let i = 0; i < csvText.length; i++) {
     const char = csvText[i];
     const nextChar = csvText[i + 1];
@@ -409,14 +405,12 @@ function parseCSVAndMerge(csvText) {
 
   let importCount = 0;
   
-  // 1行目はヘッダーなのでスキップして2行目から処理
   for (let i = 1; i < lines.length; i++) {
     const row = lines[i];
-    if (row.length < 7) continue; // 行のデータが不足している場合はスキップ
+    if (row.length < 7) continue; 
 
-    // 出力時の並び: 記録日,児童名,要配慮フラグ,教科,単元,評価観点・タグ,エピソード本文
     const newEpisode = {
-      id: Date.now().toString() + Math.random().toString(36).substr(2, 5) + i, // 重複しないIDを生成
+      id: Date.now().toString() + Math.random().toString(36).substr(2, 5) + i, 
       date: row[0],
       name: row[1],
       isGuidance: row[2] === "要配慮",
@@ -439,3 +433,7 @@ function parseCSVAndMerge(csvText) {
     alert("読み込めるデータが見つかりませんでした。\nフォーマットが正しいか確認してください。");
   }
 }
+
+// HTMLのonclick属性から関数を呼び出せるようにグローバルスコープに明示的に公開
+window.editEpisode = editEpisode;
+window.deleteEpisode = deleteEpisode;
